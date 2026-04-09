@@ -1,0 +1,68 @@
+I have a memory_controller module with the below port list: 
+
+```
+module memory_controller (
+    input  wire        clk,           // System clock
+    input  wire        rst_n,         // Active low reset
+    
+    // Instruction fetch interface
+    input  wire [31:0] instr_addr,    // Instruction address
+    output reg  [31:0] instr_data,    // Instruction data
+    input  wire        instr_req,     // Instruction request
+    output reg         instr_ready,   // Instruction ready
+    
+    // Data memory interface
+    input  wire [31:0] data_addr,     // Data address
+    input  wire [31:0] data_wdata,    // Write data
+    output reg  [31:0] data_rdata,    // Read data
+    input  wire        data_req,      // Data request
+    input  wire        data_we,       // Write enable
+    input  wire [3:0]  data_be,       // Byte enable
+    output reg         data_ready,    // Data ready
+    
+    // SRAM interface
+    output reg  [12:0] sram_addr,     // SRAM address
+    output reg  [31:0] sram_wdata,    // SRAM write data
+    input  wire [31:0] sram_rdata,    // SRAM read data
+    output reg         sram_cs_n,     // SRAM chip select
+    output reg         sram_we_n,     // SRAM write enable
+    output reg  [3:0]  sram_be_n,     // SRAM byte enable
+    input  wire        sram_ready     // SRAM ready
+);
+
+```
+Constraints of memory controller
+
+Memory controller module module is just an interface module which gets input in form of instruction and data from core to interact with sram 
+memory. 
+
+We are considering a 32 bit wide words to be stored in memory and the memory depth 4095. 
+Memory is divided in two parts to be shared between instructions and data.
+From address 13'h0000(0)  to 13'h0FFF(2095) - This memory space is reserved for instructions 
+From address 13'h1000(2096) to 13'h1000(4095) - This memory space is reserved for data.
+
+Operations of memory controller
+
+SRAM transaction Format
+- it expects 13 bit address
+- 1 bit chip_sel as active low enable signal 
+- 1 bit active low write enable to select between write and read 
+- 4 bit byte enable to select how many bytes of data are valid.
+- as soon as we get ready signal high from sram whenever chip_sel is low, data is written or read from sram based on wr_en
+
+
+Instruction transaction Format 
+
+1. 32 bit wide instruction address( valid from 0 to 2095)
+2. 32 bit wide instruction data
+if instr_req signal is high and as soon as we get sram_ready to store instruction, this ready is passed from sram to memory controller to fetch instruction data and store it to SRAM
+
+data transaction Format 
+
+1. 32 bit wide data address ( valid from 2096 to 4095)
+2. 32 bit write data if we is high is written to SRAM
+3. 32 bit read data is read from ram if we is low 
+4. 4 bit byte enable signal to tell number of valid bytes out of 4
+5. if data_req is high and as soon as we get sram_ready high, data is written or read from sram based on we. 
+
+Complete this memory_controller module implementation such that instructions or data are stored in or read from sram using memory_controller interface.
