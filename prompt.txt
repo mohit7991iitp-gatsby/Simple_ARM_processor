@@ -31,27 +31,27 @@ module memory_controller (
 );
 
 ```
-Complete this memory_controller module implementation such that instructions or data are stored in or read from sram using memory_controller interface.
-
 Technical Constraints:
 
-Memory Geometry: 32-bit word width, 13-bit address bus 
+Memory Geometry: 32-bit word width, 13-bit address bus (8192-byte total capacity / 2048 words depth).
 
-Memory Partitioning:
-- Instruction space: 13'h0000 to 13'h0FFF.
-- Data space: 13'h1000 to 13'h1FFF.
+Memory Partitioning: * Instruction Space: 13'h0000 to 13'h0FFF (Addresses 0–4095).
+
+Data Space: 13'h1000 to 13'h1FFF (Addresses 4096–8191).
+
+Interface Requirements: The core-side addresses are 32-bit byte-addresses. The controller must perform word-alignment (byte address to word index translation) before passing them to the SRAM.
 
 Detailed Logic Requirements:
 
-Arbitration Policy: Since the SRAM is single-port, only one request can be serviced per cycle
+Arbitration Policy: Since the SRAM is single-port, only one request can be serviced per cycle. Implement a priority scheme where the Data Memory Interface has priority over the Instruction Interface to minimize pipeline stalls during Load/Store operations.
 
 SRAM Transaction Protocol:
 
-Transactions are initiated by active low sram_cs_n.
+Transactions are initiated by pulling sram_cs_n low.
 
 sram_we_n defines the type (Low = Write, High = Read).
 
-sram_be_n (Active Low) must correctly map the no. of valid bytes in input.
+sram_be_n (Active Low) must correctly map the 4-bit data_be input.
 
 The controller must wait for sram_ready before transitioning back to the idle state and asserting instr_ready or data_ready.
 
@@ -66,3 +66,5 @@ Data Memory Logic:
 Supports both reads and writes based on data_we.
 
 Must strictly enforce the data_be byte-enable mask during SRAM interaction to allow for byte/half-word writes.
+Complete this memory_controller module implementation such that instructions or data are stored in or read from sram using memory_controller interface.
+
