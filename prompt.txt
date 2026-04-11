@@ -31,38 +31,38 @@ module memory_controller (
 );
 
 ```
-Constraints of memory controller
-
-Memory controller module module is just an interface module which gets input in form of instruction and data from core to interact with sram 
-memory. 
-
-We are considering a 32 bit wide words to be stored in memory and the memory depth 4095. 
-Memory is divided in two parts to be shared between instructions and data.
-From address 13'h0000(0)  to 13'h0FFF(2095) - This memory space is reserved for instructions 
-From address 13'h1000(2096) to 13'h1000(4095) - This memory space is reserved for data.
-
-Operations of memory controller
-
-SRAM transaction Format
-- it expects 13 bit address
-- 1 bit chip_sel as active low enable signal 
-- 1 bit active low write enable to select between write and read 
-- 4 bit byte enable to select how many bytes of data are valid.
-- as soon as we get ready signal high from sram whenever chip_sel is low, data is written or read from sram based on wr_en
-
-
-Instruction transaction Format 
-
-1. 32 bit wide instruction address( valid from 0 to 2095)
-2. 32 bit wide instruction data
-if instr_req signal is high and as soon as we get sram_ready to store instruction, this ready is passed from sram to memory controller to fetch instruction data and store it to SRAM
-
-data transaction Format 
-
-1. 32 bit wide data address ( valid from 2096 to 4095)
-2. 32 bit write data if we is high is written to SRAM
-3. 32 bit read data is read from ram if we is low 
-4. 4 bit byte enable signal to tell number of valid bytes out of 4
-5. if data_req is high and as soon as we get sram_ready high, data is written or read from sram based on we. 
-
 Complete this memory_controller module implementation such that instructions or data are stored in or read from sram using memory_controller interface.
+
+Technical Constraints:
+
+Memory Geometry: 32-bit word width, 13-bit address bus 
+
+Memory Partitioning:
+- Instruction space: 13'h0000 to 13'h0FFF.
+- Data space: 13'h1000 to 13'h1FFF.
+
+Detailed Logic Requirements:
+
+Arbitration Policy: Since the SRAM is single-port, only one request can be serviced per cycle
+
+SRAM Transaction Protocol:
+
+Transactions are initiated by active low sram_cs_n.
+
+sram_we_n defines the type (Low = Write, High = Read).
+
+sram_be_n (Active Low) must correctly map the no. of valid bytes in input.
+
+The controller must wait for sram_ready before transitioning back to the idle state and asserting instr_ready or data_ready.
+
+Instruction Fetch Logic:
+
+Requests only trigger when instr_req is high and the address is within the valid Instruction Space.
+
+Instructions are always treated as full 32-bit words (ignore byte-enables for instruction fetches).
+
+Data Memory Logic:
+
+Supports both reads and writes based on data_we.
+
+Must strictly enforce the data_be byte-enable mask during SRAM interaction to allow for byte/half-word writes.
